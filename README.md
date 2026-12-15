@@ -135,11 +135,24 @@ Each player includes its own protocol, GitHub guidance, optional wiki examples a
 
 ## How Players Coordinate
 
-1. P1 claims a branch and scope. P2 can prepare fixtures or inspect dependencies in parallel.
-2. P1 posts a `READY` handoff with the PR, base and head commits, commands and remaining gaps.
-3. P2 tests the exact revision locally and posts one [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict). P1 checks the evidence and addresses in-scope gaps. If P2 pushed a fix, P1 independently verifies that delta.
-4. The designated contact asks each unresolved question once and relays the decision.
-5. A designated merger verifies human approval, the exact revision and required checks before merging. Both players verify the result before advancing.
+P1 owns the implementation. P2 can prepare tests in parallel, then checks the exact base and head from the handoff. Each review produces one [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict) in the PR conversation.
+
+```mermaid
+flowchart TD
+    ready["P1 opens the PR"] --> test["P2 tests the revision locally"]
+    test -.->|Unrelated finding| issue["P1 tracks a separate issue"]
+    test --> verdict{"P2 posts the verdict"}
+    verdict -->|Changes required| retry{"Retry budget left?"}
+    retry -->|Yes| fix["Fix, test and hand back"]
+    fix --> test
+    retry -->|No| pause["Pause and record the blocker"]
+    verdict -->|Approved| gate{"Checks passed and human<br/>approved this revision?"}
+    gate -->|No| hold["Hold the merge"]
+    gate -->|Yes| merge["Merge the verified revision"]
+    merge --> nextPR["Confirm merge and refresh the next PR"]
+```
+
+If P2 pushes an authorized fix, P1 independently verifies that change. A new base or head sends the PR back to local testing. Only the designated merger can merge after all required checks pass and the owner approves that revision.
 
 The [protocol](skills/player-one/references/protocol.md) also covers shared folders, conflicting claims, resuming after interruptions and timeouts. The skills guide active sessions. You start the sessions and your host enforces permissions.
 
@@ -160,6 +173,27 @@ P1 tracks unrelated work in a separate issue when authorized. Two consecutive at
 Guided mode is the default. Opt into `auto-mode` to delegate routine decisions within a scope you specify. For example, P1 can push a tested change to an authorized branch while an unexpected cost goes to the contact. Unclear or failed evaluations leave the affected action pending.
 
 A passing review never authorizes a merge. Approve the exact PR and revision through a trusted channel the designated merger can verify. If both sessions share a GitHub account, use a separate human approval channel. When approvals happen in private chat, designate the contact as merger. A new commit requires fresh verification and approval.
+
+### Who asks you for direction?
+
+In the [export example](docs/handoff.md), P1 is the only human contact. Both players read the same PR, so P2 can act on the decision without asking you again.
+
+```mermaid
+sequenceDiagram
+    actor Owner as You
+    participant P1 as Player 1
+    participant PR as GitHub PR
+    participant P2 as Player 2
+    P1->>PR: Link issue 42 and share the tested commit
+    P2->>PR: Flag unclear legacy behavior
+    PR-->>P1: Decision needed
+    P1->>Owner: Should legacy exports stay unchanged?
+    Owner-->>P1: Yes, preserve the old format
+    P1->>PR: Record the decision and push the fix
+    PR-->>P2: New revision ready
+    Note over P2: Retest both formats
+    P2->>PR: Post verdict and evidence
+```
 
 ### Feedback and shared knowledge
 
