@@ -105,7 +105,7 @@ Scope: src/export and tests. Run the export suite and a real CLI smoke test.
 Both players may post task updates on #42 and its PR.
 P1 may push verified changes to fix/export-42 and open one PR against main.
 P2 reviews only. No merge, deployment or history rewrite.
-Check GitHub every 30 seconds for up to 10 minutes after a handoff.
+Wait up to 30 minutes after a handoff. Without host events, check GitHub every 30 seconds.
 ```
 
 **Player 1 in Claude Code** (plugin)
@@ -152,7 +152,7 @@ flowchart TD
     merge --> nextPR["Confirm merge and refresh the next PR"]
 ```
 
-P2 can formally approve or merge only if eligible and authorized, with no push or base change since P1’s `approve`. If P2 pushes a tested fix, the PR goes back to P1 for local testing and a new verdict. If P2 cannot run the required pre-push checks, P1 takes the proposed fix. Only the designated merger can merge.
+P2 can formally approve or merge only if eligible and authorized, with no push or base change since P1’s `approve`. If P2 pushes a fix, the PR goes back to P1 for local testing and a new verdict. P2 says when it could not run local checks and never merges a revision it pushed until P1 or you have tested it locally. Only the designated merger can merge.
 
 The [protocol](skills/player-one/references/protocol.md) also covers shared folders, conflicting claims, resuming after interruptions and timeouts. The skills guide active sessions. You start the sessions and your host enforces permissions.
 
@@ -200,7 +200,7 @@ sequenceDiagram
 
 ### Feedback and shared knowledge
 
-After each handoff, players wait for host events or check for feedback every 30 seconds. Both methods stop after 10 minutes by default. The optional watcher uses Python 3.9+ and authenticated GitHub CLI with JSON and pagination support. It prints a digest, event, state and revision. Other hosts can use their own GitHub tools.
+After each handoff, players wait for host events or check for feedback every 30 seconds. Both methods stop after 30 minutes by default and leave a short status of what is still pending. The optional watcher uses Python 3.9+ and authenticated GitHub CLI with JSON and pagination support. It prints a digest, event, state and revision. Other hosts can use their own GitHub tools.
 
 For lasting decisions, see the [project wiki](docs/index.md) and its [OKF 0.3 example](skills/player-one/references/okf/index.md). Wiki maintenance is optional.
 

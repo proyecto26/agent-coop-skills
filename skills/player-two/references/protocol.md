@@ -12,7 +12,7 @@ Read the user's scope and the host's actual permissions first. A user can give b
 | Mode | guided. Only explicit user opt-in enables auto-mode |
 | Publication | Local work and drafts. Record specific grants for comments, branch pushes, PR creation and other external effects separately |
 | Merger | None until explicitly delegated. Human approval applies to the specified PR and the head SHA the human confirmed |
-| Feedback | 30 seconds between checks, 10 minutes maximum per published handoff, at most three fix/retest rounds per task unless the user sets other limits |
+| Feedback | 30 seconds between polls, 30 minutes maximum wait per published handoff with events or polling, at most three fix/retest rounds per task unless the user sets other limits |
 
 Seat, role, provider and authenticated account are different. Even if both sessions use the same login, identify the seat and a per-session ID in each handoff. A shared login cannot distinguish a human approval from an agent. In that case require direct human confirmation through the designated channel or another authenticated human-only signal. An explicit user reassignment can change contact or roles. Announce the change before acting. Neither seat can silently promote itself.
 
@@ -70,7 +70,7 @@ P1 posts the [Seldon verdict](writing.md#review-verdict) after local checks on e
 
 - `request_major_revision` or a specific outstanding correction means FIX. A missing required check or unresolved decision means BLOCKED, even for `approve_with_changes`. A progress update with insufficient evidence cannot pass.
 - Keep PASS pending while either review or required CI is missing. `approve_with_changes` requires a fresh verdict after the gap is resolved. A green check alone cannot resolve a finding.
-- The writer must pass the required local checks before pushing. If P2 lacks that environment, send P1 the proposed fix. After any P2 push, hand the new revision back to P1 with READY. P1 independently tests it locally and issues a new verdict. P2 checks the combined revision and relies on P1 for independent coverage of P2’s changes. Skip duplicate acknowledgements.
+- P1 must pass the required local checks before pushing. When needed, P2 may push an authorized fix without local checks and must say so in the handoff. P2 never merges a revision it pushed until P1 or the human has tested that head locally and confirmed it. After any P2 push, hand the new revision back to P1 with READY. P1 independently tests it locally and issues a new verdict. P2 checks the combined revision and relies on P1 for independent coverage of P2’s changes. Skip duplicate acknowledgements.
 - Keep independent improvements off the current branch. P1 links or drafts a separate issue and publishes it only if authorized. Never defer a defect that breaks this PR's acceptance criteria.
 - Stop after two consecutive attempts with no new evidence or improvement, or at the configured round limit, whichever comes first. The contact summarizes the remaining blocker, options and recommended next step once. No extra round for an unchanged retry.
 
@@ -88,13 +88,13 @@ If the contact is unavailable, leave the request pending, continue independent w
 
 Before and after a handoff, inspect current commits, base/head, PR conversation, inline comments, submitted reviews, CI and merge status. React to changes that arrived while publishing. A correction starts revalidation, including on the same head if the evidence changed. Record CI failures and distinguish infrastructure errors from regressions.
 
-Prefer host events for commits, comments, reviews and CI. Otherwise poll every 30 seconds. Both methods share one deadline per handoff (10 minutes by default). Set a timeout even if no event arrives. Stop listening at expiry and record the next owner and resume point.
+Prefer host events for commits, comments, reviews and CI. Otherwise poll every 30 seconds. Both methods share one expiry per handoff (30 minutes by default) so nobody waits indefinitely. Set a timeout even if no event arrives. At expiry stop listening and post or return one short status with what is still pending, the next owner and the resume point, so the human can restart the wait.
 
 Optional GitHub helper, run from this skill directory with Python 3.9+ and authenticated GitHub CLI. Substitute the target. Use an issue number instead of a PR with `--issue`.
 
 ```sh
 python3 scripts/watch.py owner/project --pr 17
-python3 scripts/watch.py owner/project --pr 17 --since DIGEST --seconds 600
+python3 scripts/watch.py owner/project --pr 17 --since DIGEST --seconds 1800
 ```
 
 The first call prints a digest. Read the thread and verify it still matches that snapshot. Use the digest for the second call. The helper only detects changes. On change read the actual evidence, then resume with a fresh digest and **remaining** seconds if nothing actionable changed. On error use the available read-only interface or report the gap. With no CLI use the host's GitHub tools at the same cadence. When sharing local files apply the same window to new events. Check for missed updates on resume. No polling outside an active session. A CI tick or the agent's own comment never renews a deadline. Stop on timeout, closure, cancellation, unresolved decision or exhausted rounds, recording the next owner and resume point. Resume on explicit new input.

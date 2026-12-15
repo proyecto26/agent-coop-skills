@@ -66,13 +66,13 @@ def main():
     target.add_argument("--pr", type=int)
     target.add_argument("--issue", type=int)
     parser.add_argument("--since", help="Digest of a snapshot you already inspected")
-    parser.add_argument("--seconds", type=int, default=600, help="Remaining budget (1..600)")
+    parser.add_argument("--seconds", type=int, default=1800, help="Remaining budget (1..1800)")
     args = parser.parse_args()
     if not re.fullmatch(r"[\w-]+/[\w.-]+", args.repo, re.ASCII) or args.repo.split("/")[1] in (".", ".."):
         parser.error("Expected OWNER/REPO")
     number = args.pr if args.pr is not None else args.issue
-    if number < 1 or not 1 <= args.seconds <= 600:
-        parser.error("Use a positive issue or PR number and 1..600 seconds")
+    if number < 1 or not 1 <= args.seconds <= 1800:
+        parser.error("Use a positive issue or PR number and 1..1800 seconds")
     if args.since is not None and not re.fullmatch("[0-9a-f]{64}", args.since):
         parser.error("Expected a SHA-256 snapshot digest")
     try:

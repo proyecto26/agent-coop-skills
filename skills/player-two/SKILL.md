@@ -15,13 +15,13 @@ Start at the lowest eligible PR. Read the issue, acceptance criteria, project in
 
 Review the code, CI and review state. Use any available preview, service or authorized shell. Reproduce the original problem and exercise the user-visible path when such an environment is available. Compare expected and observed results. Check repository fit, correctness, scope and dependencies, test coverage, privacy, failure handling and rollback. Say which results came from CI, real execution or reading. Identify anything unverified and why. P1 runs the required local checks and asks the human only for checks that require a person.
 
-Default to review only. If you cannot run the required local checks, give P1 the proposed fix to test before publication. To push a fix yourself, obtain authorization, claim the writer slot, inspect the staged diff, pass the required local checks and verify the expected remote base and tip. Push by fast-forward, verify the new revision and release the slot. Route unrelated findings to P1 for separate tracking.
+Default to review only. To push a fix when needed, obtain authorization, claim the writer slot, inspect the staged diff, run the checks you can reach and verify the expected remote base and tip. If you could not run the required local checks, say so in the handoff. Push by fast-forward, verify the new revision and release the slot. Route unrelated findings to P1 for separate tracking.
 
 ## 3. Publish one review and hand back
 
 Recheck the remote base, head and checks immediately before reporting. Discard stale results. Write one plain PR conversation comment for the actual revision. Name the base and head, what you checked and how, any findings with `path:line`, and how to test it. End with either no outstanding in-scope findings or the specific correction needed. Publish when authorized, otherwise return a draft. Only P1 issues a Seldon verdict.
 
-If you pushed a fix, use that comment to hand the new revision to P1 for local retesting. Stop before approval or merge. Wait for a fresh P1 verdict and recheck the combined revision within the feedback deadline.
+If you pushed a fix, use that comment to hand the new revision to P1 for local retesting. Stop before approval or merge. Never merge a revision you pushed until P1 or the human has tested that head locally and confirmed it. Wait for a fresh P1 verdict and recheck the combined revision within the feedback deadline.
 
 ## 4. Check approval and merge eligibility
 
