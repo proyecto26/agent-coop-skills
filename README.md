@@ -135,15 +135,18 @@ Each player includes its own protocol, GitHub guidance, optional wiki examples a
 
 ## How Players Coordinate
 
-P1 implements the change, runs local checks and posts a [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict) for each revision. P2 independently reviews the same base and head using the code, CI, a preview or any available environment. P2 posts one plain review comment. You handle checks that need a person.
+P1 implements the change, runs local checks and posts a [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict) for each revision. P2 independently reviews the same base and head using the code, CI, a preview or any available environment. P2 posts one plain review comment.
 
 ```mermaid
 flowchart TD
-    ready["P1 tests locally and posts a verdict"] --> test["P2 reviews the same base and head"]
+    ready["P1 runs local checks"] -->|Evidence complete| report["P1 posts a verdict"]
+    ready -.->|Needs your help| human["You connect a device or report what you see"]
+    human -->|P1 verifies the result| ready
+    report --> test["P2 reviews the same base and head"]
     test -.->|Unrelated finding| issue["P1 tracks a separate issue"]
-    test --> verdict{"P1 approves and P2 finds no issues?"}
+    test --> verdict{"P1 approves and P2 has no in-scope findings?"}
     verdict -->|No| retry{"Retry budget left?"}
-    retry -->|Yes| fix["Resolve findings and verify before pushing"]
+    retry -->|Yes| fix["Fix the issue and report what was tested"]
     fix --> ready
     retry -->|No| pause["Pause and record the blocker"]
     verdict -->|Yes| gate{"Checks passed and human<br/>approval valid?"}
@@ -152,7 +155,7 @@ flowchart TD
     merge --> nextPR["Confirm merge and refresh the next PR"]
 ```
 
-P2 can formally approve or merge only if eligible and authorized, with no push or base change since P1’s `approve`. If P2 pushes a fix, the PR goes back to P1 for local testing and a new verdict. P2 says when it could not run local checks and never merges a revision it pushed until P1 or you have tested it locally. Only the designated merger can merge.
+If P2 pushes a fix, P2 reports any skipped checks and hands the revision back to P1. P2 must wait for a fresh P1 `approve` on the current base and head before formal approval or merge. If nothing changed, the existing verdict still applies. Only the designated merger can merge.
 
 The [protocol](skills/player-one/references/protocol.md) also covers shared folders, conflicting claims, resuming after interruptions and timeouts. The skills guide active sessions. You start the sessions and your host enforces permissions.
 
@@ -172,13 +175,15 @@ P1 tracks unrelated work in a separate issue when authorized. Two consecutive at
 
 Guided mode is the default. Opt into `auto-mode` to delegate routine decisions within a scope you specify. For example, P1 can push a tested change to an authorized branch while an unexpected cost goes to the contact. Unclear or failed evaluations leave the affected action pending.
 
+Even in auto-mode, P1 tries the available local tools first. If a required check still needs your help, P1 asks only for the missing action or observation, such as connecting a device or reading its display. P1 records your evidence alongside its own results and holds `approve` until the check passes.
+
 A passing review never authorizes a merge. Approve the exact PR and revision through a trusted channel the designated merger can verify. If both sessions share a GitHub account, use a separate human approval channel. When approvals happen in private chat, designate the contact as merger.
 
 A new head needs fresh human approval unless you explicitly allowed unchanged restacks for that PR in advance and `git range-diff` confirms the same patches. Even then, both players repeat verification on the new base and head.
 
 ### Who asks you for direction?
 
-In the [export example](docs/handoff.md), P1 is the only human contact. Both players read the same PR, so P2 can act on the decision without asking you again. If you talk to both players, keep one contact for decisions. The player that runs local checks can still ask you for a check only a person can do.
+In the [export example](docs/handoff.md), P1 handles decisions. Both players read the same PR, so P2 can act on your answer without asking again. Even when P2 handles decisions, P1 can ask you directly for missing test evidence.
 
 ```mermaid
 sequenceDiagram
