@@ -96,7 +96,7 @@ Load it with `claude --plugin-dir .claude/agent-coop-skills` or copy the desired
 
 ### Start Your First Pair
 
-Open two sessions in separate clean checkouts of the target repository. Give both the same assignment in a trusted user message. Replace the example project, permissions and checks with your own.
+Open two sessions. Use separate clean checkouts for local work. Player 2 can review directly on GitHub. Give both the same assignment in a trusted user message. Replace the example project, permissions and checks with your own.
 
 ```text
 Work on acme/export issue #42. Empty CSV exports must keep column headers.
@@ -135,24 +135,24 @@ Each player includes its own protocol, GitHub guidance, optional wiki examples a
 
 ## How Players Coordinate
 
-P1 owns the implementation and runs local checks. P2 can prepare tests in parallel, then reviews the exact base and head from the handoff with what it can reach, such as CI, a preview or the code. P2 needs no local environment and posts one plain review comment. P1 uses the [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict) when it judges a revision, such as a P2 fix it tested locally. You validate anything local last.
+P1 implements the change, runs local checks and posts a [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict) for each revision. P2 independently reviews the same base and head using the code, CI, a preview or any available environment. P2 posts one plain review comment. You handle checks that need a person.
 
 ```mermaid
 flowchart TD
-    ready["P1 opens the PR"] --> test["P2 reviews the revision"]
+    ready["P1 tests locally and posts a verdict"] --> test["P2 reviews the same base and head"]
     test -.->|Unrelated finding| issue["P1 tracks a separate issue"]
-    test --> verdict{"P2 posts its review"}
-    verdict -->|Changes required| retry{"Retry budget left?"}
-    retry -->|Yes| fix["Fix, test and hand back"]
-    fix --> test
+    test --> verdict{"P1 approves and P2 finds no issues?"}
+    verdict -->|No| retry{"Retry budget left?"}
+    retry -->|Yes| fix["Resolve findings and verify before pushing"]
+    fix --> ready
     retry -->|No| pause["Pause and record the blocker"]
-    verdict -->|No findings| gate{"Checks passed and human<br/>approved this head?"}
+    verdict -->|Yes| gate{"Checks passed and human<br/>approval valid?"}
     gate -->|No| hold["Hold the merge"]
     gate -->|Yes| merge["Merge the verified revision"]
     merge --> nextPR["Confirm merge and refresh the next PR"]
 ```
 
-If P2 pushes an authorized fix, P1 independently verifies that change locally. A new base or head sends the PR back to review. Only the designated merger can merge after all required checks pass and the owner approves that revision.
+P2 can formally approve or merge only if eligible and authorized, with no push or base change since P1’s `approve`. If P2 pushes a tested fix, the PR goes back to P1 for local testing and a new verdict. If P2 cannot run the required pre-push checks, P1 takes the proposed fix. Only the designated merger can merge.
 
 The [protocol](skills/player-one/references/protocol.md) also covers shared folders, conflicting claims, resuming after interruptions and timeouts. The skills guide active sessions. You start the sessions and your host enforces permissions.
 
@@ -172,7 +172,9 @@ P1 tracks unrelated work in a separate issue when authorized. Two consecutive at
 
 Guided mode is the default. Opt into `auto-mode` to delegate routine decisions within a scope you specify. For example, P1 can push a tested change to an authorized branch while an unexpected cost goes to the contact. Unclear or failed evaluations leave the affected action pending.
 
-A passing review never authorizes a merge. Approve the exact PR and revision through a trusted channel the designated merger can verify. If both sessions share a GitHub account, use a separate human approval channel. When approvals happen in private chat, designate the contact as merger. A new commit requires fresh verification and approval of its head, unless it is a restack whose `git range-diff` shows the PR's own commits unchanged.
+A passing review never authorizes a merge. Approve the exact PR and revision through a trusted channel the designated merger can verify. If both sessions share a GitHub account, use a separate human approval channel. When approvals happen in private chat, designate the contact as merger.
+
+A new head needs fresh human approval unless you explicitly allowed unchanged restacks for that PR in advance and `git range-diff` confirms the same patches. Even then, both players repeat verification on the new base and head.
 
 ### Who asks you for direction?
 
@@ -184,20 +186,21 @@ sequenceDiagram
     participant P1 as Player 1
     participant PR as GitHub PR
     participant P2 as Player 2
-    P1->>PR: Link issue 42 and share the tested commit
+    P1->>PR: Link issue 42 and post the local verdict
     P2->>PR: Flag unclear legacy behavior
     PR-->>P1: Decision needed
     P1->>Owner: Should legacy exports stay unchanged?
     Owner-->>P1: Yes, preserve the old format
-    P1->>PR: Record the decision and push the fix
+    P1->>PR: Record the decision, test and push the fix
+    P1->>PR: Post a fresh verdict for the new revision
     PR-->>P2: New revision ready
-    Note over P2: Retest both formats
+    Note over P2: Review both formats using the diff and CI
     P2->>PR: Post review and evidence
 ```
 
 ### Feedback and shared knowledge
 
-When the host offers PR-activity events, players wait for them instead of polling. Otherwise each player checks for feedback every 30 seconds for up to 10 minutes after a handoff. The optional watcher uses Python 3.9+ and authenticated GitHub CLI with JSON and pagination support. It prints a digest, event, state and revision. Other hosts can use their own GitHub tools.
+After each handoff, players wait for host events or check for feedback every 30 seconds. Both methods stop after 10 minutes by default. The optional watcher uses Python 3.9+ and authenticated GitHub CLI with JSON and pagination support. It prints a digest, event, state and revision. Other hosts can use their own GitHub tools.
 
 For lasting decisions, see the [project wiki](docs/index.md) and its [OKF 0.3 example](skills/player-one/references/okf/index.md). Wiki maintenance is optional.
 
