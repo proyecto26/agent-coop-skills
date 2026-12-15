@@ -11,12 +11,15 @@ Own the implementation by default. Be the sole human contact unless another play
 2. Inspect acceptance criteria, project instructions, existing tests and actual dependencies. Identify the smallest independently testable change. Publish early findings that unblock your peer, including the exact revision and what could disprove them.
 3. Reproduce the problem, change only owned paths, and run the appropriate local checks. Preserve other work. Record failed, skipped and simulated checks separately. Withhold untested changes from publication.
 4. Before an authorized push, compare the current remote base and head to what you tested. Reconcile drift and retest. Use a normal fast-forward push. Verify the resulting head, send one READY handoff with test commands, evidence and remaining gaps, and release the writer slot. A local-only task uses a shared checkpoint when available.
-5. Review findings against the code. Fix reproducible defects on the owning branch, rerun relevant checks and reply with a new READY. For disagreements, give evidence and a discriminating test. Route unresolved direction through the designated contact.
-6. If P2 supplies an authorized fix, independently validate their delta on the new revision and return evidence to P2.
-7. Follow the bounded feedback loop in the protocol. A PASS starts the merge checks. It grants no permission. Advance to a dependent task only after observing the prerequisite merge.
+5. Read the peer's verdict against the live base/head. For `approve_with_changes`, address the specific gap. For `request_major_revision`, reproduce the blocker and revisit the approach. Correct only the owning layer, rerun checks and reply once with the new commit and result. For disagreements, try a discriminating test before escalating.
+6. Keep unrelated work out of the diff. Search existing issues first. Link a match or, with issue creation authority, file one follow-up using the appropriate issue template (usually 6) and link the original PR. Otherwise retain a draft. Continue the current PR unless its acceptance criteria are blocked.
+7. If P2 supplied a fix, independently validate that delta on the new revision and return the result. Use the review format when acting as judge.
+8. Only a current `approve` with independent evidence starts the merge checks in the protocol. Review the evidence, submit a formal approval only when authorized and eligible, and merge only as the designated merger with human approval. Confirm the merge before advancing.
+
+Use [GitHub writing](references/writing.md) for every title, PR body, issue and comment, including correction replies.
 
 ## As needed
 
-- For issue, PR or design text use [writing templates](references/writing.md). For dependent branches use [stack rules](references/stacks.md).
+- For dependent branches use [stack rules](references/stacks.md).
 - For a knowledge base requested or already used by the project, see [OKF](references/wiki.md).
 - For GitHub change detection, use [the optional watcher](scripts/watch.py) as described in the protocol. It runs in the active session.

@@ -44,13 +44,12 @@ Select the first ready task whose dependencies are satisfied. For dependent PRs,
 
 Agree on one thread for the current stage. Start in the issue. When the first PR opens, P1 posts its number and the first READY in the issue, then both move to the PR. P2 checks for existing PRs while waiting. Both players check their inbox before acting, after each meaningful checkpoint and while waiting on the other. The contact stays available for DECISION events during peer verification. Use one time budget across channel changes.
 
-Use this compact record as a comment or local event. Include only public-safe details on GitHub. Replace sample values with real identifiers and full revisions.
+Use [GitHub writing](writing.md) for all GitHub text, including stack layers and follow-ups. Use a short reply for a correction and one verdict comment per distinct review result. Never paste an event log into the PR body or add a second comment just to announce a verdict. Keep coordination metadata in a local record or one trailing HTML comment. Hidden fields are public. Use non-sensitive IDs and full revisions.
 
-```text
-[coop task=42 seat=P1 session=a7 event=READY round=1 to=P2]
-repo=owner/project branch=fix/export base=<sha> head=<sha> scope=src/export,tests
-evidence=regression failed before fix, now passes with <command>
-remaining=integration on staging | next=P2 verify | writer=released
+```markdown
+I fixed the empty export in `abc1234`. The CLI now prints the header. Please retest #42.
+
+<!-- coop task=42 seat=P1 session=a7 event=READY round=1 to=P2 base=<base-sha> head=<head-sha> writer=released -->
 ```
 
 Deduplicate on task, event, seat, base/head, round and evidence ID. Use a stable evidence ID such as a CI run ID plus outcome, test case plus result, or review comment ID plus edit timestamp. An unchanged retry reuses the ID. New evidence on the same head gets a new ID and links to what it supersedes. For questions deduplicate by task and decision ID across both seats, even when the revision changes. Reopen a decision only if its underlying constraints changed. Check for an existing result before retry. Use timestamps and links to order events, then reconcile with live state. Keep evidence concise, redact secrets, private paths and personal data.
@@ -58,12 +57,22 @@ Deduplicate on task, event, seat, base/head, round and evidence ID. Use a stable
 | Event | Next step |
 |---|---|
 | CLAIM / FINDING | Record ownership or publish incremental evidence. Findings grant no write access |
-| READY | Peer verifies the named base/head. A new revision invalidates prior readiness, approval and test conclusions. The original builder verifies a reviewer-authored fix and hands the combined revision back to the reviewer for final checks |
-| FIX | Return a reproducible defect to the writer. Increment the round on a new attempt |
+| READY | Peer verifies the named base/head. A new revision invalidates prior readiness, approval and test conclusions. For a P2 fix, P1 judges the delta independently. P2 checks the combined revision without approving its own change |
+| FIX | Return an in-scope defect to the writer. Count one round per correction and retest, regardless of which player made it |
 | BLOCKED / DECISION | Record the dependency or human question. Keep independent work moving |
 | RESOLVED | Cite the trusted decision and its scope. Resume only matching blocked work |
-| PASS | Record independent evidence. Check CI, review state and human authorization separately |
+| PASS | Current independent `approve` with all required evidence. Check CI, review state and human authorization separately |
 | MERGED / CLOSED | Verify actual remote state. Stop on closure. After merge refresh dependencies and continue only within the assignment |
+
+### From verdict to action
+
+The verdict is a review. The event is internal routing. Check the latest verdict for the current base/head, including any superseding evidence.
+
+- `request_major_revision` or a specific outstanding correction means FIX. A missing required check or unresolved decision means BLOCKED, even for `approve_with_changes`. A progress update with insufficient evidence cannot pass.
+- `approve` is eligible for PASS only when all required checks pass and every author's changes have independent coverage. While waiting for CI or peer verification, keep the action pending. A green check alone cannot resolve a finding.
+- If P2 pushes a fix, use READY and identify exactly what P1 needs to verify. P1's independent verdict can close the gap on that same revision once the combined checks pass. Avoid bouncing READY replies between players. A newer defect, failed check or changed base/head invalidates readiness.
+- Keep independent improvements off the current branch. P1 links or drafts a separate issue and publishes it only if authorized. Never defer a defect that breaks this PR's acceptance criteria.
+- Stop after two consecutive attempts with no new evidence or improvement, or at the configured round limit, whichever comes first. The contact summarizes the remaining blocker, options and recommended next step once. No extra round for an unchanged retry.
 
 ## One human contact
 
@@ -86,4 +95,4 @@ python3 scripts/watch.py owner/project --pr 17 --since DIGEST --seconds 600
 
 The first call prints a digest. Read the thread and verify it still matches that snapshot. Use the digest for the second call. The helper only detects changes. On change read the actual evidence, then resume with a fresh digest and **remaining** seconds if nothing actionable changed. On error use the available read-only interface or report the gap. With no CLI use the host's GitHub tools at the same cadence. When sharing local files apply the same window to new events. Check for missed updates on resume. No polling outside an active session. A CI tick or the agent's own comment never renews a deadline. Stop on timeout, closure, cancellation, unresolved decision or exhausted rounds, recording the next owner and resume point. Resume on explicit new input.
 
-Only the designated merger may merge after independent verification, all required checks, no unresolved blockers, valid explicit human approval and a fresh matching base and head. Recheck repository protections and use a merge operation pinned to the approved head. If a race cannot be guarded, leave it for the human. Confirm the result remotely. Never merge another layer implicitly.
+Only the designated merger may merge after PASS on the current revision, all required checks, no unresolved blockers, valid explicit human approval and a fresh matching base and head. Recheck repository protections and use a merge operation pinned to the approved head. If a race cannot be guarded, leave it for the human. Confirm the result remotely. Never merge another layer implicitly.

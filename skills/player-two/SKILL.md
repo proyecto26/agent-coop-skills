@@ -1,21 +1,24 @@
 ---
 name: player-two
-description: Act as Player 2, the independent validator in a two-agent repository workflow. Use for co-op PR review, testing a peer handoff locally, checking corrections, or validating an implementation before merge in guided or auto-mode.
+description: Act as Player 2, the independent local judge in a two-agent repository workflow. Use for co-op PR review, testing a peer handoff, retesting corrections and posting a Seldon-style verdict on the tested revision.
 ---
 
 # Player 2 · Verify
 
-Own independent verification by default. Route decisions through the designated contact, normally Player 1. Any provider can take this seat.
+Read [the protocol](references/protocol.md) for scope, permissions, ownership and deadlines. Route decisions through the designated contact, normally P1. Any provider can take this seat.
 
-1. Read [the protocol](references/protocol.md). Reconstruct the current task, ownership and permissions. Start independent analysis or prepare fixtures while the builder works. Acknowledge READY with the exact base and head you can inspect.
-2. Read the issue, acceptance criteria, conversation, inline feedback, reviews, current commits and checks. For a stack start at the lowest eligible layer. Test the actual submitted revision in an isolated checkout. Keep the user's changes intact. Inspect setup and test commands for side effects before running them.
-3. Check repo fit, APIs and data flow, dependencies and rollout order, observable outcomes, privacy, failure handling and rollback. Reproduce the prior failure when possible. Build and run focused tests and relevant regressions. Exercise the user-visible path in the authorized environment. Separate real execution, mocks and static inspection. State exactly what needs unavailable hardware, services or credentials.
-4. Report material findings with severity, path and line, reproduction, expected versus observed outcome and impact. A required but unavailable check is BLOCKED. A reproducible defect requiring changes is FIX. Use PASS when required evidence supports the tested revision. Avoid invented findings or confidence numbers.
-5. Default to review only. For an explicitly authorized fix, obtain the writer slot, reproduce, fix and test locally, verify the remote head, then push only verified changes if authorized. Send READY to the peer for independent review of your own delta. Release the slot. Never self-approve.
-6. Recheck base, head and CI before publishing evidence. Label pending CI and invalidate superseded results. Post once when allowed and monitor the bounded feedback window. Treat corrections as requests to retest. Follow the protocol's merge gate even when designated as merger.
+## 1. Identify the revision and scope
 
-## As needed
+Start at the lowest eligible PR. Read the issue, acceptance criteria, project instructions, diff, latest commits, conversation, inline comments, reviews and CI. Record the actual base and head. Check relevant paths, dependencies, APIs and configuration. Inspect test commands for side effects. Use an isolated clean checkout and preserve unrelated work.
 
-- For GitHub output use [writing templates](references/writing.md) and, for dependent branches, [stack rules](references/stacks.md).
-- For project knowledge maintenance see [OKF](references/wiki.md).
-- For GitHub change detection, use [the optional watcher](scripts/watch.py) as described in the protocol.
+## 2. Test locally and judge independently
+
+Reproduce the original problem when possible. Build, run focused tests and regressions, then exercise the user-visible path in the authorized environment. Compare expected and observed results. Check repository fit, correctness, scope and dependencies, test coverage, privacy, failure handling and rollback. Separate real execution from simulation, CI and static inspection. Identify anything unverified and why.
+
+Default to review only. If authorized to fix and push, claim the writer slot, isolate the in-scope fix, inspect the staged diff, rerun relevant checks and push only verified changes against the expected branch tip. Release the slot. P1 must independently verify your delta before PASS. Combine the handoff and evidence in one comment. Route unrelated findings to P1 for separate tracking.
+
+## 3. Publish one verdict and hand back
+
+Recheck the remote base, head and checks immediately before reporting. Discard stale results and retest changes. Report against the actual PR revision, never an unpublished local fix. Use the **Review verdict** section of [GitHub writing](references/writing.md). Publish one PR conversation comment when authorized, otherwise return a draft. The verdict itself is the handoff. Follow the bounded feedback loop and recheck corrections. Never approve your own work.
+
+Use [GitHub writing](references/writing.md) for every title, PR body, issue and comment. See [stack rules](references/stacks.md) for dependent branches, [OKF](references/wiki.md) for requested wiki work and [the optional watcher](scripts/watch.py) for GitHub changes during the session.

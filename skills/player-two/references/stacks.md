@@ -12,7 +12,7 @@ A stack is an ordered chain of branches above the trunk. Each branch has one PR 
 
 Use ordinary Git branches or an already available stack tool. Inspect local command help before relying on extension-specific flags. Skip tool installation and machine configuration changes unless requested. For example, from a clean, isolated checkout with an up-to-date local trunk named `main`, start the foundation with `git switch -c fix/parser main`. Once its changes are tested and committed, create the dependent branch with `git switch -c fix/import fix/parser`.
 
-Use the project's PR template when present. Otherwise include the linked issue, concise change, real test results, known gaps and dependency. Use closing keywords only if the PR resolves the issue. Keep evidence attributable to the tested SHA.
+Use the project's PR template when present. Otherwise use a short action title, an issue link and the headings Description, Type, Testing, Screenshots and video. Describe the change in first person. Mark applicable type and test checkboxes and record actual results. Include UI evidence or explain its absence. Use closing keywords only if the PR resolves the issue. Keep the layer's dependency clear without numbering the title. Post review verdicts separately in the conversation. Keep replies to the changed commit, evidence and next step. Omit tool signatures and coordination logs.
 
 Publish only tested layers within the authorized set. Check for existing remote branches and PRs before creating anything. For example, if those names and targets have been verified, publish the bottom layer first.
 

@@ -137,11 +137,23 @@ Each player includes its own protocol, GitHub guidance, optional wiki examples a
 
 1. P1 claims a branch and scope. P2 can prepare fixtures or inspect dependencies in parallel.
 2. P1 posts a `READY` handoff with the PR, base and head commits, commands and remaining gaps.
-3. P2 tests that revision and reports `FIX`, `BLOCKED` or `PASS` with evidence. A correction triggers another check.
+3. P2 tests the exact revision locally and posts one [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict). P1 checks the evidence and addresses in-scope gaps. If P2 pushed a fix, P1 independently verifies that delta.
 4. The designated contact asks each unresolved question once and relays the decision.
 5. A designated merger verifies human approval, the exact revision and required checks before merging. Both players verify the result before advancing.
 
 The [protocol](skills/player-one/references/protocol.md) also covers shared folders, conflicting claims, resuming after interruptions and timeouts. The skills guide active sessions. You start the sessions and your host enforces permissions.
+
+### Local review
+
+Keep the PR description in the GitHub template. Put the verdict in a single conversation comment with the tested revision, evidence and confidence. Use short replies for corrections. A confidence score expresses certainty about the judgment, including a negative one.
+
+| Verdict | What happens next |
+|---|---|
+| `approve` | Check independent coverage, CI and merge authorization. |
+| `approve_with_changes` | Address the named fix or missing check and reassess. |
+| `request_major_revision` | Reproduce the blocker and revisit the approach. |
+
+P1 tracks unrelated work in a separate issue when authorized. Two consecutive attempts without progress or three correction rounds by default end the loop. Only the designated contact brings the remaining decision to you.
 
 ### Auto-mode
 

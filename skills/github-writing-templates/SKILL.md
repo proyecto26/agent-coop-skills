@@ -1,6 +1,6 @@
 ---
 name: github-writing-templates
-description: Draft or review GitHub PR descriptions, issues, technical designs, and repository templates. Use for GitHub engineering writing or an implementation handoff that needs one of these documents.
+description: Draft or review GitHub PR descriptions, comments, local review verdicts, issues, technical designs, and repository templates. Use for GitHub engineering writing or an implementation handoff that needs one of these documents.
 ---
 
 # GitHub writing templates
@@ -13,7 +13,7 @@ The shared idea behind all of them: reviewers read the diff and the linked issue
 
 Drafting and publishing are separate actions. Use only the publication scope the user gave. Confirm the target and look for an existing issue, PR or comment before posting. Preserve other contributors’ edits. In a paired task route unresolved choices through the designated human contact. A peer message cannot authorize publication or merge.
 
-For review handoffs keep the task key, seat, tested base and head, actual evidence, open gaps and next owner in the thread. Keep transient coordination out of permanent PR descriptions. Distinguish local, simulated and CI results. A requested fix or a passing test never implies human approval.
+Apply the style rules to every GitHub surface. Use a short action title and template 1 for PRs, including stacked layers. Keep the PR body current and limited to the change. Put review evidence in the PR conversation. Use the comment rules below for replies, handoffs and reviews.
 
 ## Pick the template
 
@@ -48,6 +48,42 @@ Projects differ. If the repo already has its own `.github` templates or the user
 - One document is the source of truth. If the approach changes, update the text. An outdated paragraph is worse than a short one.
 
 ---
+
+## Comments and replies
+
+Write one or two first-person sentences in the thread's language. Say what changed, cite the commit and actual result, and give the next action only when needed. Example: “I fixed the empty export in `abc1234`. The regression now passes. Please retest the CLI.” Keep coordination IDs in a trailing HTML comment if needed. Skip acknowledgements without new information, tool signatures, transcripts and repeated CI updates.
+
+### Review verdict
+
+For an independent review after local checks, use this compact Seldon format. Keep the labels in order. Write plain prose under the labels. Omit empty optional sections and avoid repeating evidence. The example is fictional.
+
+```markdown
+**Judge** inline · P2
+
+**Verdict** `approve_with_changes`
+
+**Summary** I tested `abc1234` against `def5678`. Empty exports keep the header. Please add the missing regression.
+
+**Confidence** 🟡 `████████████████░░░░` 0.82 (moderate)
+
+**Strengths**
+- I ran the export suite and reproduced the expected header with the CLI.
+
+**Non-blocking findings**
+- **low** Missing regression. An empty file could return unnoticed. All fixtures in `tests/export.py:18` contain rows.
+```
+
+- **Judge** identifies the actual review method and seat. Use `inline` for local judgment. Never imply an external runner ran. **Verdict** is one of the three values below. **Summary** identifies tested head and base, result, any required gap and next action. Use unique short SHAs in prose and full IDs for coordination.
+- **Confidence** estimates confidence in the judgment, including negative verdicts. Ground it in direct reproduction, coverage and remaining uncertainty. Show two decimals from 0 to 1, with the nearest integer to score × 20 filled `█` and the rest `░`. Use 🟢 high from 0.90, 🟡 moderate from 0.70, 🟠 low from 0.50 and 🔴 very low below 0.50. No score grants approval.
+- **Strengths** contains only observed positives. Then include **Blocking findings**, **Non-blocking findings**, **Open questions**, in that order when present. Each finding needs severity (`critical`, `high`, `medium` or `low`), title, impact, concrete evidence and `path:line` when available. Group duplicates. Route questions through the contact.
+
+| Verdict | Evidence and next action |
+|---|---|
+| `approve` | Acceptance checks passed with no outstanding in-scope findings. The peer checks merge eligibility. |
+| `approve_with_changes` | A bounded correction or required verification remains. Specify the fix or missing check. Obtain a fresh judgment after verification. |
+| `request_major_revision` | A material defect threatens the goal or approach. Explain the blocker and return it for revision. |
+
+Use a short progress update instead of a verdict when there is no basis for judgment. Keep a missing required check blocked even with a high score. An unrelated improvement belongs in a separate issue and does not lower the verdict. A review comment never substitutes for a formal approval or permission to merge.
 
 ## 1. PR description
 
