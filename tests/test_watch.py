@@ -108,7 +108,7 @@ class WatchTests(unittest.TestCase):
 
     def test_bad_arguments(self):
         for args in [["repo/..", "--issue", "1"], ["o/r", "--pr", "0"],
-                     ["o/r", "--pr", "1", "--seconds", "601"],
+                     ["o/r", "--pr", "1", "--seconds", "1801"],
                      ["o/r", "--issue", "1", "--since", "invalid"]]:
             with patch.object(watch.sys, "argv", ["watch.py", *args]), \
                     contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

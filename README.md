@@ -7,7 +7,7 @@
 [![Templates](https://img.shields.io/badge/Templates-6-brightgreen)](#templates)
 [![Skills](https://img.shields.io/badge/Skills-4-brightgreen)](#skills)
 
-**Two coding agents work on one repository.** Player 1 implements a change. Player 2 tests it independently. You choose which player brings you decisions. Either role can run in Claude Code, OpenAI Codex or another client that reads [Agent Skills](https://agentskills.io/).
+**Two coding agents work on one repository.** Player 1 implements and tests a change. Player 2 reviews it independently. You choose which player brings you decisions. Either role can run in Claude Code, OpenAI Codex or another client that reads [Agent Skills](https://agentskills.io/).
 
 The repository gives both players the same context. Issues hold the queue, commits identify the code, and PR discussions hold findings, decisions and test evidence.
 
@@ -96,7 +96,7 @@ Load it with `claude --plugin-dir .claude/agent-coop-skills` or copy the desired
 
 ### Start Your First Pair
 
-Open two sessions in separate clean checkouts of the target repository. Give both the same assignment in a trusted user message. Replace the example project, permissions and checks with your own.
+Open two sessions. Use separate clean checkouts for local work. Player 2 can review directly on GitHub. Give both the same assignment in a trusted user message. Replace the example project, permissions and checks with your own.
 
 ```text
 Work on acme/export issue #42. Empty CSV exports must keep column headers.
@@ -105,7 +105,7 @@ Scope: src/export and tests. Run the export suite and a real CLI smoke test.
 Both players may post task updates on #42 and its PR.
 P1 may push verified changes to fix/export-42 and open one PR against main.
 P2 reviews only. No merge, deployment or history rewrite.
-Check GitHub every 30 seconds for up to 10 minutes after a handoff.
+Wait up to 30 minutes after a handoff. Without host events, check GitHub every 30 seconds.
 ```
 
 **Player 1 in Claude Code** (plugin)
@@ -125,7 +125,7 @@ To make Player 2 your contact, specify `contact=P2` in both sessions. See the [w
 | Skill | What it does |
 |:------|:-------------|
 | [`player-one`](skills/player-one/SKILL.md) | Claims implementation work, runs checks and hands a tested revision to a peer |
-| [`player-two`](skills/player-two/SKILL.md) | Reproduces defects, verifies the submitted revision and retests corrections |
+| [`player-two`](skills/player-two/SKILL.md) | Reviews the submitted revision with the checks it can reach and rechecks corrections |
 | [`github-writing-templates`](skills/github-writing-templates/SKILL.md) | Drafts PR descriptions, specs and issues with six templates |
 | [`github-stacked-prs`](skills/github-stacked-prs/SKILL.md) | Splits dependent changes into small PRs and verifies each layer in order |
 
@@ -135,32 +135,35 @@ Each player includes its own protocol, GitHub guidance, optional wiki examples a
 
 ## How Players Coordinate
 
-P1 owns the implementation. P2 can prepare tests in parallel, then checks the exact base and head from the handoff. Each review produces one [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict) in the PR conversation.
+P1 implements the change, runs local checks and posts a [Seldon-style verdict](skills/github-writing-templates/SKILL.md#review-verdict) for each revision. P2 independently reviews the same base and head using the code, CI, a preview or any available environment. P2 posts one plain review comment.
 
 ```mermaid
 flowchart TD
-    ready["P1 opens the PR"] --> test["P2 tests the revision locally"]
+    ready["P1 runs local checks"] -->|Evidence complete| report["P1 posts a verdict"]
+    ready -.->|Needs your help| human["You connect a device or report what you see"]
+    human -->|P1 verifies the result| ready
+    report --> test["P2 reviews the same base and head"]
     test -.->|Unrelated finding| issue["P1 tracks a separate issue"]
-    test --> verdict{"P2 posts the verdict"}
-    verdict -->|Changes required| retry{"Retry budget left?"}
-    retry -->|Yes| fix["Fix, test and hand back"]
-    fix --> test
+    test --> verdict{"P1 approves and P2 has no in-scope findings?"}
+    verdict -->|No| retry{"Retry budget left?"}
+    retry -->|Yes| fix["Fix the issue and report what was tested"]
+    fix --> ready
     retry -->|No| pause["Pause and record the blocker"]
-    verdict -->|Approved| gate{"Checks passed and human<br/>approved this revision?"}
+    verdict -->|Yes| gate{"Checks passed and human<br/>approval valid?"}
     gate -->|No| hold["Hold the merge"]
     gate -->|Yes| merge["Merge the verified revision"]
     merge --> nextPR["Confirm merge and refresh the next PR"]
 ```
 
-If P2 pushes an authorized fix, P1 independently verifies that change. A new base or head sends the PR back to local testing. Only the designated merger can merge after all required checks pass and the owner approves that revision.
+If P2 pushes a fix, P2 reports any skipped checks and hands the revision back to P1. P2 must wait for a fresh P1 `approve` on the current base and head before formal approval or merge. If nothing changed, the existing verdict still applies. Only the designated merger can merge.
 
 The [protocol](skills/player-one/references/protocol.md) also covers shared folders, conflicting claims, resuming after interruptions and timeouts. The skills guide active sessions. You start the sessions and your host enforces permissions.
 
-### Local review
+### Reviews
 
-Keep the PR description in the GitHub template. Put the verdict in a single conversation comment with the tested revision, evidence and confidence. Use short replies for corrections. A confidence score expresses certainty about the judgment, including a negative one.
+Keep the PR description in the GitHub template. P2 writes one plain conversation comment with the checked revision, how it checked it and how to test it. P1 puts its verdict in a single conversation comment with the tested revision, evidence and confidence. Use short replies for corrections. A confidence score expresses certainty about the judgment, including a negative one.
 
-| Verdict | What happens next |
+| P1 verdict | What happens next |
 |---|---|
 | `approve` | Check independent coverage, CI and merge authorization. |
 | `approve_with_changes` | Address the named fix or missing check and reassess. |
@@ -172,11 +175,15 @@ P1 tracks unrelated work in a separate issue when authorized. Two consecutive at
 
 Guided mode is the default. Opt into `auto-mode` to delegate routine decisions within a scope you specify. For example, P1 can push a tested change to an authorized branch while an unexpected cost goes to the contact. Unclear or failed evaluations leave the affected action pending.
 
-A passing review never authorizes a merge. Approve the exact PR and revision through a trusted channel the designated merger can verify. If both sessions share a GitHub account, use a separate human approval channel. When approvals happen in private chat, designate the contact as merger. A new commit requires fresh verification and approval.
+Even in auto-mode, P1 tries the available local tools first. If a required check still needs your help, P1 asks only for the missing action or observation, such as connecting a device or reading its display. P1 records your evidence alongside its own results and holds `approve` until the check passes.
+
+A passing review never authorizes a merge. Approve the exact PR and revision through a trusted channel the designated merger can verify. If both sessions share a GitHub account, use a separate human approval channel. When approvals happen in private chat, designate the contact as merger.
+
+A new head needs fresh human approval unless you explicitly allowed unchanged restacks for that PR in advance and `git range-diff` confirms the same patches. Even then, both players repeat verification on the new base and head.
 
 ### Who asks you for direction?
 
-In the [export example](docs/handoff.md), P1 is the only human contact. Both players read the same PR, so P2 can act on the decision without asking you again.
+In the [export example](docs/handoff.md), P1 handles decisions. Both players read the same PR, so P2 can act on your answer without asking again. Even when P2 handles decisions, P1 can ask you directly for missing test evidence.
 
 ```mermaid
 sequenceDiagram
@@ -184,20 +191,21 @@ sequenceDiagram
     participant P1 as Player 1
     participant PR as GitHub PR
     participant P2 as Player 2
-    P1->>PR: Link issue 42 and share the tested commit
+    P1->>PR: Link issue 42 and post the local verdict
     P2->>PR: Flag unclear legacy behavior
     PR-->>P1: Decision needed
     P1->>Owner: Should legacy exports stay unchanged?
     Owner-->>P1: Yes, preserve the old format
-    P1->>PR: Record the decision and push the fix
+    P1->>PR: Record the decision, test and push the fix
+    P1->>PR: Post a fresh verdict for the new revision
     PR-->>P2: New revision ready
-    Note over P2: Retest both formats
-    P2->>PR: Post verdict and evidence
+    Note over P2: Review both formats using the diff and CI
+    P2->>PR: Post review and evidence
 ```
 
 ### Feedback and shared knowledge
 
-By default, each player checks for feedback every 30 seconds for up to 10 minutes after a handoff. The optional watcher uses Python 3.9+ and authenticated GitHub CLI with JSON and pagination support. It prints a digest, event, state and revision. Other hosts can use their own GitHub tools.
+After each handoff, players wait for host events or check for feedback every 30 seconds. Both methods stop after 30 minutes by default and leave a short status of what is still pending. The optional watcher uses Python 3.9+ and authenticated GitHub CLI with JSON and pagination support. It prints a digest, event, state and revision. Other hosts can use their own GitHub tools.
 
 For lasting decisions, see the [project wiki](docs/index.md) and its [OKF 0.3 example](skills/player-one/references/okf/index.md). Wiki maintenance is optional.
 
@@ -238,7 +246,7 @@ The [stack workflow](skills/github-stacked-prs/SKILL.md) works with ordinary Git
 > P1 hands off a verified commit with reproducible checks.
 
 **“Retest the latest correction on PR #17.”**
-> P2 checks the current diff, reviews and CI before rerunning the regression.
+> P2 checks the current diff, reviews and CI, then hands any local retest to P1.
 
 **“Use auto-mode with P2 as my only contact.”**
 > P1 sends unresolved decisions to P2. P2 checks for an existing answer before asking you.
@@ -283,7 +291,7 @@ agent-coop-skills/
 ├── .agents/plugins/marketplace.json  # Codex marketplace
 ├── skills/
 │   ├── player-one/                   # Implementation and handoff
-│   ├── player-two/                   # Independent validation
+│   ├── player-two/                   # Independent review
 │   ├── github-writing-templates/     # Six GitHub templates
 │   └── github-stacked-prs/           # Dependent PR workflow
 ├── docs/                             # OKF wiki and walkthrough

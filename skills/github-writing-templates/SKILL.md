@@ -55,10 +55,10 @@ Write one or two first-person sentences in the thread's language. Say what chang
 
 ### Review verdict
 
-For an independent review after local checks, use this compact Seldon format. Keep the labels in order. Write plain prose under the labels. Omit empty optional sections and avoid repeating evidence. The example is fictional.
+When Player 1 judges a revision after local checks, use this compact Seldon format. Player 2 writes a plain review comment instead. Keep the labels in order. Write plain prose under the labels. Omit empty optional sections and avoid repeating evidence. The example is fictional.
 
 ```markdown
-**Judge** inline · P2
+**Judge** inline · P1
 
 **Verdict** `approve_with_changes`
 
