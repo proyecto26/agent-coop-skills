@@ -1,0 +1,37 @@
+{
+  "name": "agent-coop-skills",
+  "version": "0.1.0",
+  "description": "Coordinate two coding sessions through GitHub. Player 1 implements changes and Player 2 verifies them independently. Choose one human contact, delegate routine actions in auto-mode, and share review evidence, writing templates and stacked PR workflows.",
+  "author": {
+    "name": "Proyecto 26",
+    "url": "https://github.com/proyecto26"
+  },
+  "homepage": "https://github.com/proyecto26/agent-coop-skills",
+  "repository": "https://github.com/proyecto26/agent-coop-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "multi-agent",
+    "collaboration",
+    "github",
+    "pull-requests",
+    "code-review",
+    "testing",
+    "stacked-prs",
+    "templates"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agent Co-op Skills",
+    "shortDescription": "Coordinate implementation and independent review across two coding sessions",
+    "longDescription": "Coordinate two coding sessions through GitHub. Player 1 implements changes and Player 2 verifies them independently. Choose one human contact, delegate routine actions in auto-mode, and share review evidence, writing templates and stacked PR workflows.",
+    "developerName": "Proyecto 26",
+    "category": "Productivity",
+    "websiteURL": "https://github.com/proyecto26/agent-coop-skills",
+    "defaultPrompt": [
+      "Use Player 1 to implement the assigned issue and hand it off for review.",
+      "Use Player 2 to test the latest PR revision and report remaining gaps.",
+      "Draft a PR description with test evidence and the linked issue."
+    ]
+  }
+}

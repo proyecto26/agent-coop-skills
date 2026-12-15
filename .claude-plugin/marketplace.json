@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agent-coop-skills",
+  "description": "Coordinate implementation and independent review across two coding sessions",
+  "owner": {
+    "name": "Proyecto 26"
+  },
+  "plugins": [
+    {
+      "name": "agent-coop-skills",
+      "description": "Coordinate two coding sessions through GitHub. Player 1 implements changes and Player 2 verifies them independently. Choose one human contact, delegate routine actions in auto-mode, and share review evidence, writing templates and stacked PR workflows.",
+      "version": "0.1.0",
+      "source": "./"
+    }
+  ]
+}

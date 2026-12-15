@@ -1,0 +1,20 @@
+{
+  "name": "agent-coop-skills-marketplace",
+  "interface": {
+    "displayName": "Agent Co-op Skills"
+  },
+  "plugins": [
+    {
+      "name": "agent-coop-skills",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
